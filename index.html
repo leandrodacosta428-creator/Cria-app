@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>App Creator FINAL</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0a0a0a;
+    color:white;
+}
+
+/* HEADER */
+header{
+    background:linear-gradient(45deg,#00ffcc,#0077ff);
+    padding:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+/* NAV */
+.nav{
+    display:flex;
+    justify-content:space-around;
+    background:#111;
+    padding:10px;
+}
+.nav button{
+    background:none;
+    border:none;
+    color:white;
+    font-size:14px;
+}
+
+/* SCREENS */
+.screen{display:none;padding:10px;}
+.active{display:block;animation:fade .3s;}
+
+@keyframes fade{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+/* INPUT */
+textarea{
+    width:100%;
+    height:70px;
+    border:none;
+    border-radius:10px;
+    padding:10px;
+    background:#111;
+    color:#00ffcc;
+}
+
+/* BUTTON */
+.btn{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg,#00ffcc,#00aaff);
+    font-weight:bold;
+}
+
+/* PREVIEW */
+iframe{
+    width:100%;
+    height:250px;
+    margin-top:10px;
+    border:none;
+    background:white;
+}
+
+/* EDITOR */
+.editor{
+    width:100%;
+    height:150px;
+    background:black;
+    color:#0f0;
+    border-radius:10px;
+    padding:10px;
+}
+
+/* CARD */
+.card{
+    background:#111;
+    padding:10px;
+    margin:5px 0;
+    border-radius:10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>🚀 APP CREATOR FINAL</header>
+
+<div class="nav">
+<button onclick="nav('home')">🏠</button>
+<button onclick="nav('apps')">📂</button>
+<button onclick="nav('editor')">🧾</button>
+<button onclick="nav('config')">⚙️</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+<textarea id="input" placeholder="Ex: jogo corrida, app chat, calculadora moderna..."></textarea>
+<button class="btn" onclick="gerar()">GERAR</button>
+<button class="btn" onclick="salvar()">SALVAR</button>
+<iframe id="preview"></iframe>
+</div>
+
+<!-- APPS -->
+<div id="apps" class="screen"></div>
+
+<!-- EDITOR -->
+<div id="editor" class="screen">
+<textarea id="code" class="editor"></textarea>
+<button class="btn" onclick="rodar()">RODAR</button>
+</div>
+
+<!-- CONFIG -->
+<div id="config" class="screen">
+<h3>Configurações</h3>
+<button class="btn" onclick="modoClaro()">Modo Claro</button>
+<button class="btn" onclick="modoEscuro()">Modo Escuro</button>
+</div>
+
+<script>
+
+let ultimo="";
+
+// 🔄 navegação
+function nav(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    carregar();
+}
+
+// 🧠 IA FINAL (mais organizada)
+function gerar(){
+    let t=input.value.toLowerCase();
+    let c="";
+
+    // 🎮 jogo
+    if(t.includes("jogo")){
+        c=`<body style="margin:0;background:black">
+<canvas id="c"></canvas>
+<script>
+let c=document.getElementById("c");
+let x=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+
+let p={x:100,y:c.height-60};
+let o=[];
+
+setInterval(()=>o.push({x:Math.random()*c.width,y:0}),600);
+
+addEventListener("touchmove",e=>p.x=e.touches[0].clientX);
+
+function loop(){
+x.fillStyle="black";x.fillRect(0,0,c.width,c.height);
+x.fillStyle="cyan";x.fillRect(p.x,p.y,30,30);
+x.fillStyle="red";
+
+o.forEach((b,i)=>{
+b.y+=7;
+x.fillRect(b.x,b.y,20,20);
+
+if(b.y>c.height)o.splice(i,1);
+
+if(p.x<b.x+20 && p.x+30>b.x && p.y<b.y+20){
+alert("Game Over");
+location.reload();
+}
+});
+
+requestAnimationFrame(loop);
+}
+loop();
+<\/script>`;
+    }
+
+    // 💬 chat
+    else if(t.includes("chat")){
+        c=`<body style="background:#222;color:white;text-align:center">
+<h2>Chat</h2>
+<input id="m"><button onclick="s()">Enviar</button>
+<div id="c"></div>
+<script>
+function s(){
+c.innerHTML+="<p>"+m.value+"</p>";
+m.value="";
+}
+<\/script>`;
+    }
+
+    // 🧮 calculadora
+    else if(t.includes("calculadora")){
+        c=`<body style="background:black;color:#0f0;text-align:center">
+<input id="d">
+<button onclick="d.value+='1'">1</button>
+<button onclick="d.value+='+'">+</button>
+<button onclick="d.value+='1'">1</button>
+<button onclick="calc()">=</button>
+<script>
+function calc(){
+if(d.value==="1+1"){d.value="Léo 😈"}
+else{try{d.value=eval(d.value)}catch{d.value="Erro"}}
+}
+<\/script>`;
+    }
+
+    // 📱 app genérico melhor
+    else{
+        c=`<body style="background:#111;color:white;text-align:center">
+<h2>${t}</h2>
+<p>App gerado automaticamente</p>
+</body>`;
+    }
+
+    preview.srcdoc=c;
+    code.value=c;
+    ultimo=c;
+}
+
+// 💾 salvar
+function salvar(){
+    if(!ultimo)return;
+
+    let arr=JSON.parse(localStorage.getItem("apps")||"[]");
+    arr.push(ultimo);
+    localStorage.setItem("apps",JSON.stringify(arr));
+
+    alert("App salvo!");
+}
+
+// 📂 carregar apps
+function carregar(){
+    let arr=JSON.parse(localStorage.getItem("apps")||"[]");
+    apps.innerHTML="<h3>Teus Apps:</h3>";
+
+    arr.forEach((a,i)=>{
+        apps.innerHTML+=`
+        <div class="card">
+        <button class="btn" onclick="abrir(${i})">Abrir App ${i+1}</button>
+        <button class="btn" onclick="deletar(${i})">Deletar</button>
+        </div>`;
+    });
+}
+
+// abrir
+function abrir(i){
+    let arr=JSON.parse(localStorage.getItem("apps"));
+    preview.srcdoc=arr[i];
+    nav('home');
+}
+
+// deletar
+function deletar(i){
+    let arr=JSON.parse(localStorage.getItem("apps"));
+    arr.splice(i,1);
+    localStorage.setItem("apps",JSON.stringify(arr));
+    carregar();
+}
+
+// 🧾 rodar código
+function rodar(){
+    preview.srcdoc=code.value;
+    nav('home');
+}
+
+// 🎨 tema
+function modoClaro(){
+    document.body.style.background="#f5f5f5";
+    document.body.style.color="black";
+}
+function modoEscuro(){
+    document.body.style.background="#0a0a0a";
+    document.body.style.color="white";
+}
+
+</script>
+
+</body>
+</html>
